@@ -117,6 +117,25 @@ async def test_lookups_run_in_order_in_one_cycle_with_the_postcode_verbatim(hass
     assert client.lookups == [(CODE_A, "1234 ab"), (CODE_B, "1234 ab")]
 
 
+async def test_a_parcel_with_its_own_postcode_is_looked_up_by_it(hass):
+    client = FakeClient({CODE_A: available(), CODE_B: in_distribution()})
+    entry = _entry(codes=(CODE_A, CODE_B))
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=entry.data,
+        options={
+            **entry.options,
+            CONF_PARCELS: [
+                {CONF_TRACKING_CODE: CODE_A, CONF_POSTAL_CODE: "4000"},
+                {CONF_TRACKING_CODE: CODE_B},
+            ],
+        },
+    )
+    coordinator, _ = _coordinator(hass, client, entry)
+    await coordinator._async_update_data()
+    assert client.lookups == [(CODE_A, "4000"), (CODE_B, POSTAL_CODE)]
+
+
 async def test_a_delivered_code_is_skipped_from_the_next_fetch(hass):
     client = FakeClient({CODE_A: delivered()})
     coordinator, _ = _coordinator(hass, client)

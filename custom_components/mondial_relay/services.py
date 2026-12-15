@@ -8,6 +8,9 @@ service call must not block on a network round-trip.
 
 A tracking hub is one postcode, so a parcel normally needs only its tracking
 code. The optional ``postal_code`` picks *which* hub when there are several.
+The optional ``pickup_postal_code`` is stored with the parcel and used for its
+lookups instead of the hub's: Mondial Relay files a pickup point parcel under
+the point's postcode, not the recipient's.
 Account hubs are never a target: their parcels come from the account itself.
 
 `mondial_relay.update_contents` sets or clears the text describing what is in
@@ -31,6 +34,7 @@ from .const import (
     CONF_CONFIG_ENTRY_ID,
     CONF_CONTENTS,
     CONF_PARCELS,
+    CONF_PICKUP_POSTAL_CODE,
     CONF_POSTAL_CODE,
     CONF_TRACKING_CODE,
     DOMAIN,
@@ -46,6 +50,7 @@ _TRACK_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_TRACKING_CODE): cv.string,
         vol.Optional(CONF_POSTAL_CODE): cv.string,
+        vol.Optional(CONF_PICKUP_POSTAL_CODE): cv.string,
         vol.Optional(CONF_CONTENTS): cv.string,
     }
 )
@@ -128,13 +133,31 @@ def async_setup_services(hass: HomeAssistant, *, hub: bool = True) -> None:
                 "postal_code to choose one"
             )
         entry = entries[0]
+        pickup_postal_code = normalize_postal_code(
+            call.data.get(CONF_PICKUP_POSTAL_CODE, "")
+        )
         coordinator = _loaded_coordinator(entry) if CONF_CONTENTS in call.data else None
         parcels = [dict(p) for p in entry.options.get(CONF_PARCELS, [])]
-        if any(p[CONF_TRACKING_CODE] == tracking_code for p in parcels):
-            # Already tracked: only a changed contents value does anything.
-            if coordinator is not None and coordinator.contents_store.async_set(
-                tracking_code, call.data[CONF_CONTENTS]
-            ):
+        tracked = next(
+            (p for p in parcels if p[CONF_TRACKING_CODE] == tracking_code), None
+        )
+        if tracked is not None:
+            # Already tracked: only a changed contents value or a new pickup
+            # point postcode does anything.
+            contents_changed = (
+                coordinator is not None
+                and coordinator.contents_store.async_set(
+                    tracking_code, call.data[CONF_CONTENTS]
+                )
+            )
+            new_postal_code = tracked.get(CONF_POSTAL_CODE) != pickup_postal_code
+            if pickup_postal_code and new_postal_code:
+                tracked[CONF_POSTAL_CODE] = pickup_postal_code
+                # The options listener refreshes, contents included.
+                hass.config_entries.async_update_entry(
+                    entry, options={**entry.options, CONF_PARCELS: parcels}
+                )
+            elif contents_changed and coordinator is not None:
                 await coordinator.async_request_refresh()
             return
         if coordinator is not None:
@@ -142,7 +165,10 @@ def async_setup_services(hass: HomeAssistant, *, hub: bool = True) -> None:
             coordinator.contents_store.async_set(
                 tracking_code, call.data[CONF_CONTENTS]
             )
-        parcels.append({CONF_TRACKING_CODE: tracking_code})
+        parcel = {CONF_TRACKING_CODE: tracking_code}
+        if pickup_postal_code:
+            parcel[CONF_POSTAL_CODE] = pickup_postal_code
+        parcels.append(parcel)
         hass.config_entries.async_update_entry(
             entry, options={**entry.options, CONF_PARCELS: parcels}
         )

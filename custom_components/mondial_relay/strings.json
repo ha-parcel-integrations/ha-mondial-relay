@@ -131,6 +131,10 @@
           "name": "Postcode",
           "description": "Which tracking hub to add it to, if more than one is set up. Omit it when only one exists."
         },
+        "pickup_postal_code": {
+          "name": "Pickup point postcode",
+          "description": "The postcode of the pickup point or locker the parcel goes to, written as in Mondial Relay's notification. Mondial Relay files a pickup point parcel under the point's postcode, so add it when that differs from the hub's. Calling this again for a tracked parcel replaces it."
+        },
         "contents": {
           "name": "Contents",
           "description": "What is in the parcel, in your own words. Calling this again for a tracked parcel replaces it; an empty text clears it."

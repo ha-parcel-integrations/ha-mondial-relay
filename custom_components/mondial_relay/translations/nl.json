@@ -131,6 +131,10 @@
           "name": "Postcode",
           "description": "Aan welke trackinghub het pakket toegevoegd wordt, als er meer dan één is ingesteld. Laat leeg als er maar één is."
         },
+        "pickup_postal_code": {
+          "name": "Postcode afhaalpunt",
+          "description": "De postcode van het afhaalpunt of de locker waar het pakket naartoe gaat, geschreven zoals in de melding van Mondial Relay. Mondial Relay registreert een pakket voor een afhaalpunt onder de postcode van dat punt, dus vul die in als die afwijkt van die van de hub. Opnieuw aanroepen voor een gevolgd pakket vervangt hem."
+        },
         "contents": {
           "name": "Inhoud",
           "description": "Wat er in het pakket zit, in je eigen woorden. Opnieuw aanroepen voor een gevolgd pakket vervangt de inhoud; een lege tekst wist deze."

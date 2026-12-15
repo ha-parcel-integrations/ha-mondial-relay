@@ -131,6 +131,10 @@
           "name": "Código postal",
           "description": "A que hub de seguimento a adicionar, se houver mais do que um configurado. Omita-o se só existir um."
         },
+        "pickup_postal_code": {
+          "name": "Código postal do ponto de recolha",
+          "description": "O código postal do ponto de recolha ou cacifo para onde vai a encomenda, escrito como no aviso da Mondial Relay. A Mondial Relay regista uma encomenda para um ponto de recolha com o código postal do ponto, por isso indique-o se for diferente do do hub. Chamar de novo para uma encomenda já seguida substitui-o."
+        },
         "contents": {
           "name": "Conteúdo",
           "description": "O que está na encomenda, nas suas próprias palavras. Chamar novamente para uma encomenda acompanhada substitui o conteúdo; um texto vazio apaga-o."

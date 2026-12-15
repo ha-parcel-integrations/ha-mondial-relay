@@ -131,6 +131,10 @@
           "name": "Code postal",
           "description": "À quel hub de suivi l'ajouter, si plusieurs sont configurés. À omettre s'il n'en existe qu'un."
         },
+        "pickup_postal_code": {
+          "name": "Code postal du point relais",
+          "description": "Le code postal du Point Relais ou du locker où va le colis, écrit comme dans la notification de Mondial Relay. Mondial Relay enregistre un colis en point relais sous le code postal du point : indiquez-le s'il diffère de celui du hub. Un nouvel appel pour un colis déjà suivi le remplace."
+        },
         "contents": {
           "name": "Contenu",
           "description": "Ce que contient le colis, avec vos propres mots. Un nouvel appel pour un colis suivi remplace le contenu ; un texte vide l'efface."

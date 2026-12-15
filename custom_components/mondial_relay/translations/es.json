@@ -131,6 +131,10 @@
           "name": "Código postal",
           "description": "A qué hub de seguimiento añadirlo, si hay más de uno configurado. Omítelo si solo hay uno."
         },
+        "pickup_postal_code": {
+          "name": "Código postal del punto de recogida",
+          "description": "El código postal del punto de recogida o locker al que va el paquete, escrito como en el aviso de Mondial Relay. Mondial Relay registra un paquete para un punto de recogida con el código postal del punto, así que añádelo si es distinto del del hub. Volver a llamar para un paquete ya seguido lo sustituye."
+        },
         "contents": {
           "name": "Contenido",
           "description": "Lo que hay en el paquete, con tus propias palabras. Si vuelves a llamar a esta acción para un paquete en seguimiento, lo sustituye; un texto vacío lo borra."
