@@ -19,7 +19,7 @@
       },
       "tracking": {
         "title": "Seguir paquetes por número de seguimiento",
-        "description": "No necesitas cuenta — solo el código postal al que van dirigidos los paquetes. Cada paquete que añadas a este hub se consulta con él. Añade otro hub para un código postal distinto.\n\nLos paquetes que envías no se siguen aquí; esos vienen de un hub de cuenta.",
+        "description": "No necesitas cuenta — solo el código postal al que van dirigidos los paquetes. Cada paquete que añadas a este hub se consulta con él, salvo que el paquete tenga su propio código postal de punto de recogida. Añade otro hub para un código postal distinto.\n\nLos paquetes que envías no se siguen aquí; esos vienen de un hub de cuenta.",
         "data": {
           "postal_code": "Código postal"
         },
@@ -97,7 +97,7 @@
           "tracking_codes": "Números de seguimiento"
         },
         "data_description": {
-          "tracking_codes": "El número o los números de seguimiento de Mondial Relay, como en la confirmación de envío. Se consultan con el código postal de este hub."
+          "tracking_codes": "El número o los números de seguimiento de Mondial Relay, como en la confirmación de envío. Se consultan con el código postal de este hub, o con el código postal del punto de recogida propio del paquete si lo tiene."
         }
       },
       "settings": {

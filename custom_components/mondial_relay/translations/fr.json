@@ -19,7 +19,7 @@
       },
       "tracking": {
         "title": "Suivre des colis par numéro de suivi",
-        "description": "Aucun compte nécessaire — seulement le code postal auquel les colis sont adressés. Chaque colis ajouté à ce hub est recherché avec ce code postal. Ajoutez un autre hub pour un code postal différent.\n\nLes colis que vous envoyez ne sont pas suivis ici ; ils proviennent d'un hub de compte.",
+        "description": "Aucun compte nécessaire — seulement le code postal auquel les colis sont adressés. Chaque colis ajouté à ce hub est recherché avec ce code postal, sauf s'il a son propre code postal de point relais. Ajoutez un autre hub pour un code postal différent.\n\nLes colis que vous envoyez ne sont pas suivis ici ; ils proviennent d'un hub de compte.",
         "data": {
           "postal_code": "Code postal"
         },
@@ -97,7 +97,7 @@
           "tracking_codes": "Numéros de suivi"
         },
         "data_description": {
-          "tracking_codes": "Le(s) numéro(s) de suivi Mondial Relay, tel(s) qu'indiqué(s) dans la confirmation d'expédition. Recherché(s) avec le code postal de ce hub."
+          "tracking_codes": "Le(s) numéro(s) de suivi Mondial Relay, tel(s) qu'indiqué(s) dans la confirmation d'expédition. Recherché(s) avec le code postal de ce hub, ou avec le code postal du point relais propre au colis s'il en a un."
         }
       },
       "settings": {

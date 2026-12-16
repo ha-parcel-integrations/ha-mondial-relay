@@ -19,7 +19,7 @@
       },
       "tracking": {
         "title": "Pakketten volgen met een trackingcode",
-        "description": "Geen account nodig — alleen de postcode waar de pakketten naartoe gaan. Elk pakket dat je aan deze hub toevoegt, wordt daarmee opgezocht. Voeg een extra hub toe voor een andere postcode.\n\nPakketten die je zelf verstuurt worden hier niet gevolgd; die komen uit een account-hub.",
+        "description": "Geen account nodig — alleen de postcode waar de pakketten naartoe gaan. Elk pakket dat je aan deze hub toevoegt, wordt daarmee opgezocht, tenzij het pakket een eigen postcode van een afhaalpunt heeft. Voeg een extra hub toe voor een andere postcode.\n\nPakketten die je zelf verstuurt worden hier niet gevolgd; die komen uit een account-hub.",
         "data": {
           "postal_code": "Postcode"
         },
@@ -97,7 +97,7 @@
           "tracking_codes": "Trackingcodes"
         },
         "data_description": {
-          "tracking_codes": "De trackingcode(s) van Mondial Relay, zoals in de verzendbevestiging. Wordt opgezocht met de postcode van deze hub."
+          "tracking_codes": "De trackingcode(s) van Mondial Relay, zoals in de verzendbevestiging. Wordt opgezocht met de postcode van deze hub, of met de eigen postcode van het afhaalpunt als een pakket die heeft."
         }
       },
       "settings": {
