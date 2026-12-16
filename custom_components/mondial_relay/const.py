@@ -69,8 +69,11 @@ CONF_SOURCE = "source"
 SOURCE_ACCOUNT = "account"
 SOURCE_TRACKING = "tracking"
 
-# A tracking hub is one postcode; each parcel in it needs only its code.
+# A tracking hub is one postcode; each parcel in it needs only its code. A
+# parcel for a pickup point stores that point's postcode under CONF_POSTAL_CODE,
+# which track_parcel takes as CONF_PICKUP_POSTAL_CODE.
 CONF_POSTAL_CODE = "postal_code"
+CONF_PICKUP_POSTAL_CODE = "pickup_postal_code"
 CONF_PARCELS = "parcels"
 CONF_TRACKING_CODE = "tracking_code"
 # The user-set parcel contents, and the optional entry an update is limited to.

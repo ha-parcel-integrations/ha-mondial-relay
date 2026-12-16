@@ -514,11 +514,19 @@ class MondialRelayOptionsFlowHandler(OptionsFlowWithReload):
             if any(not valid_tracking_code(code) for code in codes):
                 errors["base"] = "invalid_tracking_code"
             else:
+                # A kept code keeps its stored pickup point postcode, which
+                # this list does not show.
+                kept = {
+                    parcel[CONF_TRACKING_CODE]: parcel
+                    for parcel in _current_parcels(self.config_entry)
+                }
                 return self.async_create_entry(
                     title="",
                     data={
                         **self.config_entry.options,
-                        CONF_PARCELS: [{CONF_TRACKING_CODE: code} for code in codes],
+                        CONF_PARCELS: [
+                            kept.get(code, {CONF_TRACKING_CODE: code}) for code in codes
+                        ],
                     },
                 )
         current_codes = [

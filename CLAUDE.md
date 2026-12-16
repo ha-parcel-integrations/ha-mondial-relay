@@ -74,10 +74,22 @@ pattern, no case or inner-space rewrite. A notation that does not match just
 comes back "not found" per parcel, the same reasoning as the no-regex rule
 for tracking codes below.
 
+**A parcel can carry its own postcode.** Mondial Relay files a `24R`
+parcel under the Point Relais' postcode (the `Expedition`'s
+`DestinataireCodePostal`): on a real NL parcel the recipient's own postcode
+came back "not found" and only the point's found it. Belgian and French
+postcodes usually cover both, which is why this stayed hidden. So a parcel in
+`CONF_PARCELS` may hold `postal_code`, used for its lookups instead of the
+hub's; `track_parcel` takes it as `pickup_postal_code` (normalized like the
+hub's; calling again sets or replaces it), because `postal_code` there already
+picks the hub. The options form lists codes only and keeps a kept code's
+stored postcode. Diagnostics redact it through the same `postal_code` key.
+
 **The lookup is always code + postcode, with an empty brand.** A shipment
 number is only unique per merchant brand, never globally: the same number
 with a guessed brand can return a stranger's parcel, while code + the
-recipient's postcode returns theirs. So there is no brand input, no default
+postcode it is filed under (the recipient's, or the pickup point's, above)
+returns theirs. So there is no brand input, no default
 and no guess (a single marketplace already uses more than one brand), and
 `brand`/`codePays` are always sent empty. The code alone is refused.
 

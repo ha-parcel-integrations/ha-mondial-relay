@@ -10,6 +10,11 @@ track_parcel:
       example: "1000"
       selector:
         text:
+    pickup_postal_code:
+      required: false
+      example: "4000"
+      selector:
+        text:
     contents:
       required: false
       example: "Running shoes"

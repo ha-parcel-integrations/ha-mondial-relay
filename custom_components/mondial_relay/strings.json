@@ -19,7 +19,7 @@
       },
       "tracking": {
         "title": "Track parcels by tracking code",
-        "description": "No account needed — just the postcode the parcels are addressed to. Every parcel you add to this hub is looked up with it. Add another hub for a different postcode.\n\nParcels you send are not followed here; they come from an account hub.",
+        "description": "No account needed — just the postcode the parcels are addressed to. Every parcel you add to this hub is looked up with it, unless the parcel has its own pickup point postcode. Add another hub for a different postcode.\n\nParcels you send are not followed here; they come from an account hub.",
         "data": {
           "postal_code": "Postcode"
         },
@@ -97,7 +97,7 @@
           "tracking_codes": "Tracking codes"
         },
         "data_description": {
-          "tracking_codes": "The Mondial Relay tracking code(s), as in the shipping confirmation. Looked up with this hub's postcode."
+          "tracking_codes": "The Mondial Relay tracking code(s), as in the shipping confirmation. Looked up with this hub's postcode, or with a parcel's own pickup point postcode when it has one."
         }
       },
       "settings": {
@@ -130,6 +130,10 @@
         "postal_code": {
           "name": "Postcode",
           "description": "Which tracking hub to add it to, if more than one is set up. Omit it when only one exists."
+        },
+        "pickup_postal_code": {
+          "name": "Pickup point postcode",
+          "description": "The postcode of the pickup point or locker the parcel goes to, written as in Mondial Relay's notification. Mondial Relay files a pickup point parcel under the point's postcode, so add it when that differs from the hub's. Calling this again for a tracked parcel replaces it."
         },
         "contents": {
           "name": "Contents",

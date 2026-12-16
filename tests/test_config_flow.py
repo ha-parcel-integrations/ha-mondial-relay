@@ -566,6 +566,33 @@ async def test_tracking_options_edit_the_parcel_list_without_a_reload(hass):
     assert result["data"][CONF_POSTAL_CODE] == "1000"
 
 
+async def test_tracking_options_keep_a_kept_codes_pickup_postal_code(hass):
+    entry = _tracking_entry(codes=("12345678", "1234567890"))
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=entry.data,
+        options={
+            **entry.options,
+            CONF_PARCELS: [
+                {CONF_TRACKING_CODE: "12345678", CONF_POSTAL_CODE: "4000"},
+                {CONF_TRACKING_CODE: "1234567890", CONF_POSTAL_CODE: "4020"},
+            ],
+        },
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "parcels"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"tracking_codes": ["12345678", "99999999"]}
+    )
+    assert result["data"][CONF_PARCELS] == [
+        {CONF_TRACKING_CODE: "12345678", CONF_POSTAL_CODE: "4000"},
+        {CONF_TRACKING_CODE: "99999999"},
+    ]
+
+
 async def test_tracking_options_refuse_an_invalid_code(hass, monkeypatch):
     monkeypatch.setattr(
         "custom_components.mondial_relay.config_flow.valid_tracking_code",

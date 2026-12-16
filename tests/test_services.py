@@ -73,6 +73,61 @@ async def test_tracking_a_code_twice_is_a_no_op(hass):
     assert _codes(hub) == ["12345678"]
 
 
+def _postal_codes(entry: MockConfigEntry) -> dict[str, str | None]:
+    return {
+        p[CONF_TRACKING_CODE]: p.get(CONF_POSTAL_CODE)
+        for p in entry.options[CONF_PARCELS]
+    }
+
+
+async def test_a_pickup_postal_code_is_stored_with_the_parcel(hass):
+    hub = _hub(hass, "1000")
+    await _call(
+        hass, "track_parcel", tracking_code="12345678", pickup_postal_code=" 4000 "
+    )
+    await _call(hass, "track_parcel", tracking_code="1234567890")
+    assert _postal_codes(hub) == {"12345678": "4000", "1234567890": None}
+    assert hub.options[CONF_POSTAL_CODE] == "1000"
+
+
+async def test_a_blank_pickup_postal_code_stores_nothing(hass):
+    hub = _hub(hass, "1000")
+    await _call(hass, "track_parcel", tracking_code="12345678", pickup_postal_code=" ")
+    assert hub.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "12345678"}]
+
+
+async def test_tracking_again_with_a_pickup_postal_code_sets_or_replaces_it(hass):
+    hub = _hub(hass, "1000", codes=("12345678",))
+    await _call(
+        hass, "track_parcel", tracking_code="12345678", pickup_postal_code="4000"
+    )
+    assert _postal_codes(hub) == {"12345678": "4000"}
+    await _call(
+        hass, "track_parcel", tracking_code="12345678", pickup_postal_code="4020"
+    )
+    assert _postal_codes(hub) == {"12345678": "4020"}
+    # Without one, or with the same one, the stored postcode stays as it is.
+    options = hub.options
+    await _call(hass, "track_parcel", tracking_code="12345678")
+    await _call(
+        hass, "track_parcel", tracking_code="12345678", pickup_postal_code="4020"
+    )
+    assert hub.options is options
+
+
+async def test_postal_code_picks_the_hub_and_pickup_postal_code_the_lookup(hass):
+    first, second = _hub(hass, "1000"), _hub(hass, "1234 ab")
+    await _call(
+        hass,
+        "track_parcel",
+        tracking_code="12345678",
+        postal_code="1234 ab",
+        pickup_postal_code="1234 cd",
+    )
+    assert first.options[CONF_PARCELS] == []
+    assert _postal_codes(second) == {"12345678": "1234 cd"}
+
+
 async def test_several_hubs_need_a_postal_code(hass):
     first, second = _hub(hass, "1000"), _hub(hass, "1234 ab")
     with pytest.raises(ServiceValidationError, match="postal_code"):

@@ -169,13 +169,18 @@ class MondialRelayTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
             self._cached_device_id = device.id
         return self._cached_device_id
 
-    def _tracked(self) -> list[str]:
-        """Return the configured tracking codes."""
-        return [
-            item[CONF_TRACKING_CODE]
+    def _tracked(self) -> dict[str, str]:
+        """Return each configured tracking code with the postcode to look it up by.
+
+        That is the parcel's own postcode (a pickup point's) when it has one,
+        else the hub's.
+        """
+        hub_postal_code = self.config_entry.options.get(CONF_POSTAL_CODE, "")
+        return {
+            item[CONF_TRACKING_CODE]: item.get(CONF_POSTAL_CODE) or hub_postal_code
             for item in self.config_entry.options.get(CONF_PARCELS, [])
             if item.get(CONF_TRACKING_CODE)
-        ]
+        }
 
     @property
     def _include_history(self) -> bool:
@@ -203,14 +208,15 @@ class MondialRelayTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
             "Mondial Relay rate-limited (429)", retry_after=retry_after
         ) from err
 
-    async def _async_fetch(
-        self, codes: list[str], postal_code: str
-    ) -> tuple[dict[str, dict], int]:
-        """Look every code up in one cycle; return payloads and failed lookups."""
+    async def _async_fetch(self, codes: dict[str, str]) -> tuple[dict[str, dict], int]:
+        """Look every code up by its postcode in one cycle.
+
+        Return the payloads and the number of failed lookups.
+        """
         raws_by_code: dict[str, dict] = {}
         errors = 0
         async with self._client.async_cycle() as cycle:
-            for code in codes:
+            for code, postal_code in codes.items():
                 try:
                     result = await cycle.async_get_shipment(code, postal_code)
                 except MondialRelayTrackingRefusedError:
@@ -252,22 +258,23 @@ class MondialRelayTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
     async def _async_poll(self) -> list[dict]:
         """Fetch every due parcel and split into active vs delivered."""
         codes = self._tracked()
-        postal_code = self.config_entry.options.get(CONF_POSTAL_CODE, "")
 
         tracked_codes = set(codes)
         self._raw_cache = {
             code: raw for code, raw in self._raw_cache.items() if code in tracked_codes
         }
         self._delivered_codes &= tracked_codes
-        codes_to_fetch = [code for code in codes if code not in self._delivered_codes]
+        codes_to_fetch = {
+            code: postal_code
+            for code, postal_code in codes.items()
+            if code not in self._delivered_codes
+        }
 
         raws_by_code: dict[str, dict] = {}
         errors = 0
         if codes_to_fetch:
             try:
-                raws_by_code, errors = await self._async_fetch(
-                    codes_to_fetch, postal_code
-                )
+                raws_by_code, errors = await self._async_fetch(codes_to_fetch)
             except MondialRelayTrackingRefusedError as err:
                 self._warn_refusal_once()
                 raise UpdateFailed(

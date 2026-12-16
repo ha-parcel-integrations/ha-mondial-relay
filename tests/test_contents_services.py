@@ -332,6 +332,23 @@ async def test_track_parcel_without_contents_stores_nothing(hass):
     assert _store(hub).get(TRACKING_CODE) is None
 
 
+async def test_track_parcel_sets_contents_and_a_pickup_postal_code_together(hass):
+    hub = await _hub(hass)
+    await _call(
+        hass,
+        "track_parcel",
+        {
+            CONF_TRACKING_CODE: TRACKING_CODE,
+            "contents": "Shoes",
+            "pickup_postal_code": "4000",
+        },
+    )
+    assert _contents(hub, TRACKING_CODE) == "Shoes"
+    assert hub.options[CONF_PARCELS] == [
+        {CONF_TRACKING_CODE: TRACKING_CODE, CONF_POSTAL_CODE: "4000"}
+    ]
+
+
 async def test_track_parcel_sets_and_clears_contents_of_a_tracked_code(hass):
     hub = await _hub(hass)
     await _call(

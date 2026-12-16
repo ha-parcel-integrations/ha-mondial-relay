@@ -19,7 +19,7 @@
       },
       "tracking": {
         "title": "Acompanhar encomendas pelo número de seguimento",
-        "description": "Não precisa de conta — apenas do código postal para onde as encomendas são enviadas. Cada encomenda que adicionar a este hub é consultada com ele. Adicione outro hub para um código postal diferente.\n\nAs encomendas que envia não são acompanhadas aqui; essas vêm de um hub de conta.",
+        "description": "Não precisa de conta — apenas do código postal para onde as encomendas são enviadas. Cada encomenda que adicionar a este hub é consultada com ele, a não ser que a encomenda tenha o seu próprio código postal de ponto de recolha. Adicione outro hub para um código postal diferente.\n\nAs encomendas que envia não são acompanhadas aqui; essas vêm de um hub de conta.",
         "data": {
           "postal_code": "Código postal"
         },
@@ -97,7 +97,7 @@
           "tracking_codes": "Números de seguimento"
         },
         "data_description": {
-          "tracking_codes": "O(s) número(s) de seguimento Mondial Relay, como na confirmação de envio. Consultado(s) com o código postal deste hub."
+          "tracking_codes": "O(s) número(s) de seguimento Mondial Relay, como na confirmação de envio. Consultado(s) com o código postal deste hub, ou com o código postal do ponto de recolha próprio da encomenda, se o tiver."
         }
       },
       "settings": {
@@ -130,6 +130,10 @@
         "postal_code": {
           "name": "Código postal",
           "description": "A que hub de seguimento a adicionar, se houver mais do que um configurado. Omita-o se só existir um."
+        },
+        "pickup_postal_code": {
+          "name": "Código postal do ponto de recolha",
+          "description": "O código postal do ponto de recolha ou cacifo para onde vai a encomenda, escrito como no aviso da Mondial Relay. A Mondial Relay regista uma encomenda para um ponto de recolha com o código postal do ponto, por isso indique-o se for diferente do do hub. Chamar de novo para uma encomenda já seguida substitui-o."
         },
         "contents": {
           "name": "Conteúdo",

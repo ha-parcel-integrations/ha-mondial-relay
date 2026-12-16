@@ -86,6 +86,7 @@ Or add the integration by hand via **Settings → Devices & Services → Add Int
 Choose **Tracking code** and enter the postcode the parcels are addressed to, written as on the label. That is all setup asks: nothing is looked up yet. Then open **Configure** on the new entry and add the tracking codes under **Parcels**, or call the [`track_parcel` service](#services). Every parcel in this hub is looked up with its postcode, so each one needs only its code.
 
 - A household that receives parcels at two addresses adds one hub per postcode.
+- Mondial Relay can file a parcel for a Point Relais or locker under **the point's postcode** instead of yours. Where postcodes are fine-grained, as in the Netherlands, it then is not found with the hub's postcode. Give that parcel the point's postcode with `pickup_postal_code` on [`track_parcel`](#services): it is looked up with that postcode, the rest of the hub keeps using the hub's. The point's postcode is in Mondial Relay's notification.
 - A tracking hub follows parcels sent **to** you only. Parcels you send come from an account hub: the sender has no safe way to look a parcel up by the recipient's postcode.
 - A parcel that is tracked in an account hub and in a tracking hub shows up twice, once in each.
 - A code that does not match the postcode simply shows as `unknown` until it does. Check that the postcode is written exactly as on the label.
@@ -128,7 +129,7 @@ status-driven schedule with nothing to configure.
 
 | Service | Fields | What it does |
 |---|---|---|
-| `mondial_relay.track_parcel` | `tracking_code`, optional `postal_code`, optional `contents` | Starts following a code, optionally noting what is in it. With more than one tracking hub, `postal_code` picks the hub. |
+| `mondial_relay.track_parcel` | `tracking_code`, optional `postal_code`, optional `pickup_postal_code`, optional `contents` | Starts following a code, optionally noting what is in it. With more than one tracking hub, `postal_code` picks the hub. `pickup_postal_code` is the postcode of the Point Relais or locker the parcel goes to; the parcel is then looked up with it instead of the hub's. Calling it again for a tracked code sets or replaces it. |
 | `mondial_relay.untrack_parcel` | `tracking_code`, optional `postal_code` | Stops following a code — in the hub for `postal_code`, or in every tracking hub when it is left out. |
 | `mondial_relay.update_contents` | `tracking_code`, `contents`, optional `config_entry_id` | Sets what is in a parcel, tracked or not; an empty `contents` clears it. It goes to every hub or account that lists the code; name one with `config_entry_id` (needed for a code none lists yet). |
 
@@ -139,6 +140,15 @@ action: mondial_relay.track_parcel
 data:
   tracking_code: "12345678"
   postal_code: "1000"
+```
+
+A parcel going to a Point Relais in another postcode:
+
+```yaml
+action: mondial_relay.track_parcel
+data:
+  tracking_code: "12345678"
+  pickup_postal_code: "4000"
 ```
 
 ## Dynamic polling
@@ -237,7 +247,7 @@ logger:
 ## Troubleshooting
 
 - **A parcel shows `unknown`** — Mondial Relay reported a progress value this integration does not map. A warning in the log has a link to report it; the carrier's own value is visible as `raw_status` on the parcel sensor.
-- **A tracked code stays `unknown`** — Mondial Relay found no parcel for that code and the hub's postcode. Check the code, and that the postcode is the one on the label, written the same way. A parcel can also take a while to appear after the label is made.
+- **A tracked code stays `unknown`** — Mondial Relay found no parcel for that code and the hub's postcode. Check the code, and that the postcode is the one on the label, written the same way. For a parcel going to a Point Relais or locker, try the point's postcode as `pickup_postal_code`. A parcel can also take a while to appear after the label is made.
 - **"Mondial Relay's public tracking refused this integration's request" in the log** — your codes and postcode are not the problem, and the last known state is kept. Check for an integration update, and if none is available, [open an issue](https://github.com/ha-parcel-integrations/ha-mondial-relay/issues/new).
 - **"Mondial Relay rejected this integration's request" in the log** — this is not a problem with your account, and signing in again will not fix it. Check for an integration update, and if none is available, [open an issue](https://github.com/ha-parcel-integrations/ha-mondial-relay/issues/new).
 - **"Mondial Relay rejected that sign-in"** — the address a sign-in produces can only be used once and expires within minutes. Open the sign-in link again, sign in again, and paste the fresh address straight away.
